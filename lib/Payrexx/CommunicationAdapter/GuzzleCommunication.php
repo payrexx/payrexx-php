@@ -58,9 +58,7 @@ class GuzzleCommunication extends AbstractCommunication
         if ($this->hasFileUpload($params)) {
             foreach ($params as $key => $param) {
                 $filePath = false;
-                if (is_string($param) && is_file($param)) {
-                    $filePath = $param;
-                } elseif ($hasCurlFile && $param instanceof CURLFile) {
+                if ($hasCurlFile && $param instanceof CURLFile) {
                     $filePath = $param->getFilename();
                 }
 
@@ -169,9 +167,7 @@ class GuzzleCommunication extends AbstractCommunication
     {
         $hasCurlClass = class_exists('CURLFile', false);
         foreach ($params as $value) {
-            if ((is_string($value) && is_file($value)) ||
-                ($hasCurlClass && $value instanceof CURLFile)
-            ) {
+            if ($hasCurlClass && $value instanceof CURLFile) {
                 return true;
             }
         }

@@ -19,7 +19,7 @@ use Payrexx\Models\Base;
  */
 class Payrexx
 {
-    public const CLIENT_VERSION = '2.0.18';
+    public const CLIENT_VERSION = '2.0.19';
 
     protected Communicator $communicator;
 
