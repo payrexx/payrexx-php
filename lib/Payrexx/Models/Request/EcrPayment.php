@@ -181,7 +181,7 @@ class EcrPayment extends Base
         if (empty($serialnumber)) {
             throw new \Exception('Serialnumber is required');
         }
-        return 'ecr/' . rawurlencode(rawurldecode($serialnumber));
+        return 'ecr/' . self::encodePathSegment($serialnumber);
     }
 
     public function getResponseModel(): object

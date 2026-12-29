@@ -55,6 +55,6 @@ class EcrPairing extends Base
 
     public function getPath(): string
     {
-        return 'ecr/' . rawurlencode(rawurldecode((string) $this->serialNumber)) . '/';
+        return 'ecr/' . self::encodePathSegment((string) $this->serialNumber) . '/';
     }
 }

@@ -7,6 +7,7 @@ use Payrexx\Models\Request\EcrPayment;
 use Payrexx\Models\Request\Gateway;
 use Payrexx\Models\Request\PaymentMethod;
 use Payrexx\Models\Request\Payout;
+use Payrexx\Models\Request\Transaction;
 use Payrexx\Payrexx;
 
 class UrlCapturingCommunication extends AbstractCommunication
@@ -43,6 +44,15 @@ it('keeps the URL for regular IDs', function (string $class, int|string $id, str
     'numeric string' => [Gateway::class, '123', '/Gateway/123/'],
     'zero' => [Gateway::class, 0, '/Gateway/0/'],
     'name' => [PaymentMethod::class, 'post-finance_pay', '/PaymentMethod/post-finance_pay/'],
+    'all characters allowed in a path segment' => [Gateway::class, "aZ09-._~!$&'()*+,;=:@", "/Gateway/aZ09-._~!$&'()*+,;=:@/"],
+]);
+
+it('keeps the URL for a transaction ID with prefix', function (string $id) {
+    expect(captureUrlPath('getOne', modelWithId(Transaction::class, $id)))->toEndWith('/Transaction/' . $id . '/')
+        ->and(captureUrlPath('refund', modelWithId(Transaction::class, $id)))->toEndWith('/Transaction/' . $id . '/refund');
+})->with([
+    'uuid' => 'uuid:0f8fad5b-d9cb-469f-a165-70867728950e',
+    'id' => 'id:123',
 ]);
 
 it('keeps the URL for a UUID and for a request without ID', function () {
@@ -60,8 +70,9 @@ it('sends an ID as one path segment', function (string $id, string $expected) {
     expect(captureUrlPath('getOne', modelWithId(Gateway::class, $id)))->toEndWith('/Gateway/' . $expected . '/')
         ->and(captureUrlPath('getOne', $payout))->toEndWith('/Payout/' . $expected . '/');
 })->with([
-    'reserved characters' => ['a/b?c=d&e#f', 'a%2Fb%3Fc%3Dd%26e%23f'],
+    'reserved characters' => ['a/b?c=d&e#f', 'a%2Fb%3Fc=d&e%23f'],
     'space and umlaut' => ['ä b', '%C3%A4%20b'],
+    'percent sign' => ['50%', '50%25'],
     'already encoded' => ['a%2Fb%20c', 'a%2Fb%20c'],
 ]);
 

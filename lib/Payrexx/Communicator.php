@@ -189,14 +189,14 @@ class Communicator
     }
 
     /**
-     * Encodes an ID as one URL path segment. IDs that are already encoded stay unchanged.
+     * Encodes an ID for the use in the URL path.
      */
     private function encodeId(Base $model, string $id): string
     {
         // The ID of an EcrPayment consists of two segments, see EcrPayment::setPaymentId()
         $prefix = $model instanceof EcrPayment && str_starts_with($id, 'payment/') ? 'payment/' : '';
 
-        return $prefix . rawurlencode(rawurldecode(substr($id, strlen($prefix))));
+        return $prefix . Base::encodePathSegment(substr($id, strlen($prefix)));
     }
 
     /**

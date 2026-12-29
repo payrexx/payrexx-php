@@ -54,6 +54,19 @@ abstract class Base
     }
 
     /**
+     * Encodes only the characters that are not allowed in a URL path segment (RFC 3986).
+     * The API needs the others as they are, e.g. the colon in "uuid:...". Encoded values stay unchanged.
+     */
+    public static function encodePathSegment(string $value): string
+    {
+        return preg_replace_callback(
+            '/%(?![0-9A-Fa-f]{2})|[^A-Za-z0-9\-._~!$&\'()*+,;=:@%]/',
+            static fn (array $match): string => rawurlencode($match[0]),
+            $value
+        );
+    }
+
+    /**
      * Returns the corresponding response model object
      */
     public abstract function getResponseModel(): object;
