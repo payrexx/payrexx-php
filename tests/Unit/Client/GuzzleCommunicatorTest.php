@@ -92,3 +92,18 @@ it('uploads a CURLFile and keeps the other parameters as text', function () {
         ->and($request['body'])->toContain(file_get_contents($image))
         ->and(substr_count($request['body'], "\r\n\r\n" . __FILE__ . "\r\n"))->toBe(2);
 });
+
+it('returns a redirect response like the cURL adapter instead of following it', function () {
+    $history = [];
+    $handlerStack = HandlerStack::create(new MockHandler([
+        new Response(302, ['Location' => 'https://example.com/']),
+        new Response(200),
+    ]));
+    $handlerStack->push(Middleware::history($history));
+
+    $guzzleCommunication = new GuzzleCommunication(new Client(['handler' => $handlerStack]));
+    $response = $guzzleCommunication->requestApi('test', ['instance' => 'demo']);
+
+    expect($response['info']['http_code'])->toBe(302)
+        ->and($history)->toHaveCount(1);
+});

@@ -13,6 +13,7 @@ namespace Payrexx;
 use Payrexx\CommunicationAdapter\AbstractCommunication;
 use Payrexx\Models\Base;
 use Payrexx\Models\Request\Bill;
+use Payrexx\Models\Request\EcrPayment;
 use Payrexx\Models\Request\PaymentMethod;
 
 /**
@@ -136,7 +137,7 @@ class Communicator
             default => '',
         };
 
-        $apiUrl = sprintf(self::API_URL_FORMAT, $this->apiBaseDomain, 'v' . $this->version, $params['model'], $id, $act);
+        $apiUrl = sprintf(self::API_URL_FORMAT, $this->apiBaseDomain, 'v' . $this->version, $params['model'], $this->encodeId($model, (string) $id), $act);
 
         $httpMethod = $this->getHttpMethod($method) === 'PUT' && $params['model'] === 'Design'
             ? 'POST'
@@ -185,6 +186,17 @@ class Communicator
         }
 
         return $convertedResponse;
+    }
+
+    /**
+     * Encodes an ID as one URL path segment. IDs that are already encoded stay unchanged.
+     */
+    private function encodeId(Base $model, string $id): string
+    {
+        // The ID of an EcrPayment consists of two segments, see EcrPayment::setPaymentId()
+        $prefix = $model instanceof EcrPayment && str_starts_with($id, 'payment/') ? 'payment/' : '';
+
+        return $prefix . rawurlencode(rawurldecode(substr($id, strlen($prefix))));
     }
 
     /**

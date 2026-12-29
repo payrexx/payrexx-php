@@ -85,7 +85,8 @@ class GuzzleCommunication extends AbstractCommunication
             }
         }
 
-        $requestParams = [];
+        // Same behaviour as the cURL adapter
+        $requestParams = [RequestOptions::ALLOW_REDIRECTS => false];
         if ($hasFile) {
             if (empty($params['id'])) {
                 unset($params['id']);
