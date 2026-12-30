@@ -85,7 +85,7 @@ class GuzzleCommunication extends AbstractCommunication
             }
         }
 
-        // Same behaviour as the cURL adapter
+        // Don't follow redirects: the API key header would be sent to the redirect target
         $requestParams = [RequestOptions::ALLOW_REDIRECTS => false];
         if ($hasFile) {
             if (empty($params['id'])) {

@@ -9,6 +9,7 @@ use Payrexx\Models\Request\PaymentMethod;
 use Payrexx\Models\Request\Payout;
 use Payrexx\Models\Request\Transaction;
 use Payrexx\Payrexx;
+use Payrexx\PayrexxException;
 
 class UrlCapturingCommunication extends AbstractCommunication
 {
@@ -98,3 +99,29 @@ it('sends an ECR serial number as one path segment', function (string $serialNum
     'regular' => ['S1F2-0001', 'S1F2-0001'],
     'reserved characters' => ['S1/F2?x', 'S1%2FF2%3Fx'],
 ]);
+
+it('rejects a dot segment before sending the request', function (Base $model) {
+    UrlCapturingCommunication::$url = '';
+
+    expect(fn () => captureUrlPath('getOne', $model))->toThrow(PayrexxException::class, 'Invalid ID or serial number')
+        ->and(UrlCapturingCommunication::$url)->toBe('');
+})->with(function () {
+    foreach (['.', '..', '%2E', '.%2e'] as $value) {
+        $payout = new Payout();
+        $payout->setUuid($value);
+        $ecrPayment = new EcrPayment('S1F2-0001');
+        $ecrPayment->setPaymentId($value);
+        $ecrPairing = new EcrPairing();
+        $ecrPairing->setSerialNumber($value);
+
+        yield "ID $value" => [modelWithId(Gateway::class, $value)];
+        yield "UUID $value" => [$payout];
+        yield "ECR payment ID $value" => [$ecrPayment];
+        yield "ECR payment serial number $value" => [new EcrPayment($value)];
+        yield "ECR pairing serial number $value" => [$ecrPairing];
+    }
+});
+
+it('keeps the URL for an ID that only contains dots among other characters', function (string $id) {
+    expect(captureUrlPath('getOne', modelWithId(Gateway::class, $id)))->toEndWith('/Gateway/' . $id . '/');
+})->with(['1.0', '.a', '...']);

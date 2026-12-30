@@ -10,6 +10,8 @@
 
 namespace Payrexx\Models;
 
+use Payrexx\PayrexxException;
+
 /**
  * Class Base
  *
@@ -56,9 +58,15 @@ abstract class Base
     /**
      * Encodes only the characters that are not allowed in a URL path segment (RFC 3986).
      * The API needs the others as they are, e.g. the colon in "uuid:...". Encoded values stay unchanged.
+     *
+     * @throws PayrexxException if the value is a dot segment, cURL would remove it from the path
      */
     public static function encodePathSegment(string $value): string
     {
+        if (in_array(rawurldecode($value), ['.', '..'], true)) {
+            throw new PayrexxException('Invalid ID or serial number: ' . $value);
+        }
+
         return preg_replace_callback(
             '/%(?![0-9A-Fa-f]{2})|[^A-Za-z0-9\-._~!$&\'()*+,;=:@%]/',
             static fn (array $match): string => rawurlencode($match[0]),
